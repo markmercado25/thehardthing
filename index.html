@@ -507,6 +507,22 @@
     max-width:calc(300*var(--u));white-space:nowrap}
   .ttl span{overflow:hidden;text-overflow:ellipsis}
   .ttl .tedit{flex:none;width:calc(17*var(--u));height:calc(17*var(--u));color:#7f89a8;margin-top:calc(4*var(--u))}
+  .intro{width:min(90vw,360px);max-height:90vh;overflow-y:auto;padding:22px 20px 18px;z-index:13}
+  .icrown{width:46px;height:37px;margin:0 auto 8px;filter:drop-shadow(0 2px 8px rgba(255,190,40,.6))}
+  .icrown svg{width:100%;height:100%;display:block}
+  .intro h3{font-size:22px;margin-bottom:4px}
+  .intro .isub{font-size:15px;color:var(--muted);margin:0 0 6px}
+  .intro .stepper{margin:10px 0 18px}
+  .iwhen{font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--muted);text-align:left;margin:0 4px 10px}
+  .ireasons{display:flex;flex-direction:column;gap:10px;text-align:left;margin-bottom:20px}
+  .ireasons div{display:flex;gap:12px;align-items:center;background:#1d2536;border-radius:14px;padding:11px 12px;font-size:14.5px;line-height:1.35;color:#cfd4e6}
+  .ireasons b{color:#fff;font-weight:600}
+  .ireasons i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;
+    background:linear-gradient(145deg,var(--r-a),var(--r-b));box-shadow:0 4px 12px rgba(var(--r-g),.4)}
+  .ireasons i svg{width:19px;height:19px}
+  .igo{width:100%;padding:14px;border:0;border-radius:14px;font:inherit;font-size:17px;font-weight:600;color:#fff;cursor:pointer;
+    background:linear-gradient(135deg,var(--r-a),var(--r-b));box-shadow:0 8px 22px rgba(var(--r-g),.4)}
+  .igo:active{transform:scale(.98)}
   .trew{display:flex;flex-direction:column;gap:10px;text-align:left;margin:2px 2px 20px}
   .trew div{display:flex;align-items:center;gap:12px;font-size:14.5px;color:#cfd4e6;line-height:1.3}
   .trew b{color:#fff;font-weight:600}
@@ -773,6 +789,7 @@
   <div class="row"><span>Week starts on</span>
     <div class="seg" id="segWeek"><button data-v="0">Sun</button><button data-v="1">Mon</button></div>
   </div>
+  <button class="close" id="howItWorks" style="color:#38b6ff">Daily goal &amp; when to tap</button>
   <button class="danger" id="resetAll">Reset all counts</button>
   <button class="close" id="logout">Log out</button>
   <button class="close" id="closeSheet">Done</button>
@@ -783,8 +800,22 @@
   <h2>Daily goal</h2>
   <div class="stepper"><button id="gMinus" aria-label="Lower goal">−</button><div class="val" id="gVal">1</div><button id="gPlus" aria-label="Raise goal">+</button></div>
   <div class="presets" id="gPresets"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button><button data-v="10">10</button></div>
-  <p class="note">Today only. Goes back to 1 tomorrow.</p>
+  <p class="note" id="gNote">This is your goal every day until you change it.</p>
   <button class="close primary" id="gDone">Done</button>
+</div>
+
+<div class="confirm intro" id="introDlg" role="dialog" aria-label="Set your daily goal">
+  <div class="icrown"><svg viewBox="0 0 24 19"><path d="M2.2 6.2 7.4 10.4 12 2.6l4.6 7.8 5.2-4.2-1.9 9.6H4.1Z" fill="url(#gGold)"/><rect x="4" y="15.6" width="16" height="2.6" rx="1.1" fill="url(#gGold)"/><circle cx="2.2" cy="5.6" r="1.6" fill="url(#gGold)"/><circle cx="12" cy="2" r="1.7" fill="url(#gGold)"/><circle cx="21.8" cy="5.6" r="1.6" fill="url(#gGold)"/></svg></div>
+  <h3>Set your daily goal</h3>
+  <p class="isub">How many hard things will you do each day?</p>
+  <div class="stepper"><button id="iMinus" aria-label="Lower goal">−</button><div class="val" id="iVal">1</div><button id="iPlus" aria-label="Raise goal">+</button></div>
+  <div class="iwhen">WHEN TO TAP THE BUTTON</div>
+  <div class="ireasons">
+    <div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></i><span>You thought <b>“I’ll do it later”</b> and did it <b>now</b>.</span></div>
+    <div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l6.5-11 4 6.5 2.5-4L21 19z"/><path d="M8 10.5l1.5 1.5 1.5-1.5"/></svg></i><span>You had an easier and a harder option, and <b>chose the harder one</b>.</span></div>
+    <div><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></i><span>You <b>said no to a habit</b> you know is bad for you.</span></div>
+  </div>
+  <button class="igo" id="introGo">Let’s go</button>
 </div>
 
 <div class="confirm tdlg" id="taskDlg" role="dialog" aria-label="Your daily task">
@@ -878,7 +909,17 @@ window.startApp = (USER) => {
     for (let i=0;i<=back;i++){ const d = new Date(now); d.setDate(now.getDate()-i); sum += state.days[keyOf(d)] || 0; }
     return sum;
   }
-  const goalToday = () => Math.max(1, +state.goals[hk()] || 1);
+  function standingGoal(){ return Math.max(1, Math.min(99, +state.prefs.dailyGoal || 1)); }
+  function goalFor(k){ return state.goals[k] != null ? Math.max(1, +state.goals[k] || 1) : standingGoal(); }
+  // change the everyday goal; days already behind you keep the goal they had
+  function setStandingGoal(n){
+    n = Math.max(1, Math.min(99, n | 0));
+    const old = standingGoal();
+    if (old !== n) Object.keys(state.days).forEach(k => { if (k < todayKey && state.goals[k] == null) state.goals[k] = old; });
+    delete state.goals[todayKey];
+    state.prefs.dailyGoal = n;
+  }
+  const goalToday = () => goalFor(hk());
   let prevDone = null;
   function renderGoal(){
     const c = todayCount(), g = goalToday(), done = c >= g;
@@ -1250,11 +1291,12 @@ window.startApp = (USER) => {
     $("gVal").textContent = g;
     $("gMinus").disabled = g <= 1;
     document.querySelectorAll("#gPresets button").forEach(b => b.classList.toggle("on", +b.dataset.v === g));
+    $("gNote").textContent = hSel ? "Only changes " + kDate(hSel).toLocaleDateString(undefined, { month:"short", day:"numeric" }) + "." : "This is your goal every day until you change it.";
   }
   function setGoal(g){
     checkDay();
-    g = Math.max(1, Math.min(999, g|0));
-    if (g === 1) delete state.goals[hk()]; else state.goals[hk()] = g;
+    g = Math.max(1, Math.min(99, g|0));
+    if (hSel) state.goals[hk()] = g; else setStandingGoal(g);
     commit(); render(); syncGoalSheet();
   }
   $("goal").addEventListener("click", () => { checkDay(); syncGoalSheet(); gSheet.classList.add("open"); scrim.classList.add("open"); });
@@ -1363,6 +1405,25 @@ window.startApp = (USER) => {
   });
   $("gear2").addEventListener("click", () => openSheet());
 
+  // ----- welcome: set your everyday goal + when to tap the button -----
+  const introDlg = $("introDlg");
+  let introVal = 1, introShown = false;
+  const syncIntro = () => { $("iVal").textContent = introVal; $("iMinus").disabled = introVal <= 1; $("iPlus").disabled = introVal >= 99; };
+  function openIntro(){
+    introShown = true; introVal = standingGoal(); syncIntro();
+    introDlg.classList.add("open"); $("scrim").classList.add("open");
+  }
+  function maybeIntro(){ if (!state.prefs.introSeen && !introShown) setTimeout(openIntro, 450); }
+  $("iMinus").addEventListener("click", () => { introVal = Math.max(1, introVal - 1); syncIntro(); });
+  $("iPlus").addEventListener("click", () => { introVal = Math.min(99, introVal + 1); syncIntro(); });
+  $("introGo").addEventListener("click", () => {
+    checkDay(); setStandingGoal(introVal); state.prefs.introSeen = true;
+    commit(); render();
+    introDlg.classList.remove("open"); $("scrim").classList.remove("open");
+  });
+  $("scrim").addEventListener("click", e => { if (introDlg.classList.contains("open")) { e.stopImmediatePropagation(); } }, true);
+  $("howItWorks").addEventListener("click", () => { $("closeSheet").click(); setTimeout(openIntro, 250); });
+
   // ----- your daily task (renames everything on the posting page) -----
   const taskDlg = $("taskDlg"), taskIn = $("taskIn");
   const syncTaskPrev = () => {};
@@ -1415,7 +1476,7 @@ window.startApp = (USER) => {
       h += '<div class="hwk">' + Array.from({length:7}, (_, i) => "<span>" + WD[(i + ws) % 7] + "</span>").join("") + '</div><div class="hgrid">';
       for (let i = 0; i < lead; i++) h += '<span class="e"></span>';
       for (let d = 1; d <= dim; d++) {
-        const dt = new Date(y, m, d, 12), k = keyOf(dt), c = +state.days[k] || 0, goal = Math.max(1, +state.goals[k] || 1);
+        const dt = new Date(y, m, d, 12), k = keyOf(dt), c = +state.days[k] || 0, goal = goalFor(k);
         const met = c > 0 && c >= goal;
         let cls = met ? "gm" : c > 0 ? "on" : "";
         if (dt > today) cls += " fu";
@@ -2126,15 +2187,15 @@ window.startApp = (USER) => {
     const row = k => days[k] || (days[k] = { hard:0, posts:0, goal:1 });
     for (const k in state.days)  row(k).hard  = +state.days[k] || 0;
     for (const k in state.posts) row(k).posts = +state.posts[k] || 0;
-    for (const k in state.goals) row(k).goal  = Math.max(1, +state.goals[k] || 1);
-    for (const k in days) { const r = days[k]; if (!r.hard && !r.posts && r.goal === 1) delete days[k]; }
+    for (const k in state.goals) row(k);
+    for (const k in days) { const r = days[k]; r.goal = goalFor(k); if (!r.hard && !r.posts && state.goals[k] == null) delete days[k]; }
     const notes = {};
     (state.notes || []).forEach(n => { notes[n.id] = { title: n.title || "", body: n.body || "", pinned: !!n.pinned, imgs: deep(n.imgs || []), u: +n.u || 0 }; });
     return { days, notes, prefs: deep(state.prefs) };
   }
   function applyCloud(c){
     state.days = {}; state.posts = {}; state.goals = {};
-    for (const k in c.days) { const r = c.days[k]; if (r.hard) state.days[k] = r.hard; if (r.posts) state.posts[k] = r.posts; if (r.goal && r.goal !== 1) state.goals[k] = r.goal; }
+    for (const k in c.days) { const r = c.days[k]; if (r.hard) state.days[k] = r.hard; if (r.posts) state.posts[k] = r.posts; if (r.goal) state.goals[k] = r.goal; }
     state.notes = Object.keys(c.notes).map(id => Object.assign({ id }, deep(c.notes[id])));
     if (c.prefs) state.prefs = Object.assign(blank().prefs, deep(c.prefs));
     try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){}
@@ -2233,6 +2294,7 @@ window.startApp = (USER) => {
         if (dropStarterNotes()) commit();
         render();
       } catch(e) {}
+      maybeIntro();
       pulling = false;
       schedulePush();
     };
@@ -2246,6 +2308,7 @@ window.startApp = (USER) => {
   }
 
   render();
+  if (!(REMOTE && SB)) maybeIntro();
 };
 if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{})); }
 </script>
